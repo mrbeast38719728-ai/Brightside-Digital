@@ -1,16 +1,788 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brightside Digital — Paid Task Work</title>
+<meta name="description" content="Simple online tasks, paid the same day. Start free, no experience needed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
 <div class="wrap">
-<header>
-  <div class="brand"><div class="logo">◆</div> Brightside Digital</div>
-  <div id="hdr"></div>
-</header>
-<main id="app"></main>
-<div class="foot">Brightside Digital Ltd · Remote task processing · support@brightsidedigital.co</div>
+  <header>
+    <a class="brand" href="#home"><span class="logo">◆</span> Brightside Digital</a>
+    <div id="hdr"></div>
+  </header>
+  <main id="app"></main>
+  <div class="foot">
+    Brightside Digital Ltd · Remote task processing<br>
+    <a id="footWa" href="#">WhatsApp support</a> · <span id="footMail"></span>
+  </div>
 </div>
+<div id="chatMount"></div>
 
-<form name="signup" data-netlify="true" hidden="">
-  <input><input name="phone"><input name="country"><input name="bot">
+<form name="signup" data-netlify="true" netlify-honeypot="bot" hidden>
+  <input name="name"><input name="phone"><input name="country"><input name="bot">
 </form>
 
+<script src="/assets/js/1-config.js"></script>
+<script src="/assets/js/2-db.js"></script>
+<script src="/assets/js/3-tasks.js"></script>
+<script src="/assets/js/4-auth.js"></script>
+<script src="/assets/js/5-views.js"></script>
+<script src="/assets/js/6-workspace.js"></script>
+<script src="/assets/js/7-chat.js"></script>
+<script src="/assets/js/8-admin.js"></script>
+</body>
+</html>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#0b1622;--green:#0f9d58;--green2:#0b7d45;--ink:#0b1622;--mut:#64748b;--line:#e3e8ef;--bg:#f6f8fb;--warn:#b45309;--warnbg:#fffbeb;--red:#b91c1c;--redbg:#fef2f2;--blue:#1d4ed8;--bluebg:#eff6ff}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:720px;margin:0 auto;background:#fff;min-height:100vh;box-shadow:0 0 60px rgba(15,23,42,.08)}
+header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px;letter-spacing:-.02em}
+.logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#1a9e5f,#0b6b3d);display:grid;place-items:center;font-size:14px}
+.hbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;padding:7px 13px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.hbtn:hover{background:rgba(255,255,255,.22)}
+.pad{padding:24px 20px}
+h1{font-size:28px;line-height:1.16;letter-spacing:-.035em;font-weight:800}
+h2{font-size:19px;letter-spacing:-.02em;font-weight:700}
+h3{font-size:15px;font-weight:700}
+.sub{color:var(--mut);font-size:14px;margin-top:9px}
+.hero{background:linear-gradient(165deg,#0b1622,#14304c);color:#fff;padding:34px 20px 30px}
+.hero h1{color:#fff}
+.hero .sub{color:#a8bdd4}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(26,158,95,.18);border:1px solid rgba(26,158,95,.5);color:#7ee2ab;font-size:11px;font-weight:800;padding:5px 11px;border-radius:20px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:15px}
+.dot{width:6px;height:6px;border-radius:50%;background:#22c55e;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.cta{display:block;width:100%;background:var(--green);color:#fff;border:0;padding:15px;border-radius:11px;font-weight:700;font-size:15.5px;cursor:pointer;font-family:inherit;margin-top:20px;transition:.15s}
+.cta:hover{background:var(--green2);transform:translateY(-1px)}
+.cta.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.cta.ghost:hover{background:#f1f5f9}
+.cta:disabled{background:#cbd5e1;cursor:not-allowed;color:#fff;transform:none}
+.row{display:flex;gap:11px}
+.row>*{flex:1}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px}
+.stat .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:800}
+.stat .v{font-size:23px;font-weight:800;letter-spacing:-.03em;margin-top:3px}
+.stat .v.g{color:var(--green)}
+.steps{display:grid;gap:11px;margin-top:18px}
+.step{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.num{flex:0 0 25px;height:25px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+.step p{font-size:13.5px;color:var(--mut)}
+.step b{display:block;font-size:14px;margin-bottom:2px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+.tbl th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);padding:7px 0;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 0;border-bottom:1px solid #f1f5f9}
+.tbl td:last-child{text-align:right;font-weight:700;color:var(--green)}
+label{display:block;font-size:12.5px;font-weight:700;margin:14px 0 5px;color:#334155}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:9px;font-size:14.5px;font-family:inherit;background:#fff;color:inherit}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--green)}
+.task{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.task .t{font-size:13.5px;font-weight:700}
+.task .d{font-size:12px;color:var(--mut);margin-top:2px}
+.pay{flex:0 0 auto;background:#ecfdf5;color:var(--green2);font-weight:800;font-size:13px;padding:6px 10px;border-radius:8px}
+.task.done{opacity:.5}
+.lock{background:var(--warnbg);border:1px solid #fde68a;border-radius:12px;padding:15px;margin:16px 0}
+.lock h3{color:var(--warn);margin-bottom:4px}
+.lock p{font-size:13px;color:#92400e}
+.info{background:var(--bluebg);border:1px solid #bfdbfe;border-radius:12px;padding:15px;margin:16px 0}
+.info h3{color:var(--blue);margin-bottom:4px}
+.info p{font-size:13px;color:#1e40af}
+.bar{height:7px;background:#e8eef6;border-radius:5px;overflow:hidden;margin-top:11px}
+.bar i{display:block;height:100%;background:var(--green);border-radius:5px;transition:.4s}
+.note{font-size:12.5px;color:var(--mut)}
+.box{background:var(--bg);border:1px dashed #cbd5e1;border-radius:10px;padding:13px;font-size:13px;word-break:break-all;font-family:ui-monospace,monospace;margin-top:7px}
+.badge{display:inline-block;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:.05em}
+.b-ok{background:#ecfdf5;color:var(--green2)}
+.b-warn{background:var(--warnbg);color:var(--warn)}
+.b-off{background:#f1f5f9;color:var(--mut)}
+.err{background:var(--redbg);color:var(--red);border:1px solid #fecaca;padding:10px;border-radius:8px;font-size:13px;margin-top:12px}
+.divider{height:1px;background:var(--line);margin:22px 0}
+.foot{padding:20px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);margin-top:26px;text-align:center;line-height:1.8}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:9px;font-size:13px;font-weight:600;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.ticker{background:#052e16;color:#86efac;font-size:12px;padding:8px 14px;display:flex;align-items:center;gap:8px;overflow:hidden}
+.ticker b{color:#fff}
+.social{display:grid;gap:9px;margin-top:12px}
+.quote{background:#fff;border:1px solid var(--line);border-radius:11px;padding:13px;font-size:13px;color:#334155}
+.quote span{display:block;margin-top:7px;font-size:11.5px;color:var(--mut);font-weight:600}
+.trust{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.trust span{font-size:10.5px;font-weight:700;background:#f1f5f9;color:#475569;padding:5px 9px;border-radius:6px;text-transform:uppercase;letter-spacing:.04em}
+/* chat */
+.chatfab{position:fixed;bottom:18px;right:18px;width:52px;height:52px;border-radius:50%;background:var(--green);color:#fff;border:0;font-size:21px;cursor:pointer;box-shadow:0 8px 22px rgba(15,157,88,.4);z-index:150;display:grid;place-items:center}
+.chatpanel{position:fixed;bottom:78px;right:16px;width:310px;max-width:calc(100vw - 32px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 44px rgba(15,23,42,.22);z-index:151;overflow:hidden;display:flex;flex-direction:column}
+.chathead{background:var(--navy);color:#fff;padding:12px 14px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.chathead small{display:block;font-weight:500;font-size:11px;color:#8fa6bd}
+.chatbody{height:250px;overflow-y:auto;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:7px}
+.msg{max-width:82%;padding:8px 11px;border-radius:11px;font-size:12.5px;line-height:1.45}
+.msg.them{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:3px}
+.msg.me{background:var(--green);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+.msg.sys{background:#fef3c7;color:#92400e;align-self:center;font-size:11px;text-align:center;max-width:95%}
+.chatfoot{display:flex;border-top:1px solid var(--line)}
+.chatfoot input{border:0;border-radius:0;padding:12px}
+.chatfoot input:focus{border:0}
+.chatfoot button{background:var(--green);color:#fff;border:0;padding:0 16px;font-weight:700;cursor:pointer;font-family:inherit}
+/* admin */
+.adminbar{background:#111827;color:#fff;padding:10px 16px;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+.utab{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-size:13px;cursor:pointer;background:#fff}
+.utab:hover{border-color:var(--green);background:#f0fdf4}
+.utab .nm{font-weight:700}
+.utab .ph{color:var(--mut);font-size:11.5px}
+.adminmsgs{max-height:330px;overflow-y:auto;padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:7px}
+.canned{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.canned button{font-size:11px;background:#f1f5f9;border:1px solid var(--line);border-radius:6px;padding:5px 8px;cursor:pointer;font-family:inherit}
+window.CFG = {
+  supabaseUrl: "",                 // https://xxxx.supabase.co
+  supabaseKey: "",                 // anon public key
 
+  brand:    "Brightside Digital",
+  email:    "smithwilliams14731@gmail.com",
+  whatsapp: "447474079303",        // no + and no spaces
 
+  adminEmail: "smithwilliams14731@gmail.com",
+  adminPass:  "ChangeThis2026",
+
+  bankName: "Monzo",
+  acctName: "Brightside Digital",
+  sortCode: "04-00-04",
+  acctNo:   "12345678",
+  usdt:     "TXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+
+  poolEntry:   45,
+  withdrawMin: 100,
+  taskDelay:   30,                 // seconds before a task can be submitted
+
+  /* Withdrawal funnel — shown one stage at a time, in order */
+  stages: [
+    { key:"activation", label:"Account activation",
+      mode:"fixed", value:30,
+      text:"Payouts run on a separate clearing system to task work, so the withdrawal side requires a one-off activation before a first payout can be released. It is returned inside your payout, not kept." },
+    { key:"tax", label:"Tax clearance certificate",
+      mode:"percent", value:12,
+      text:"HMRC require a clearance certificate on first payouts over $100 for self-employed task workers. The amount is withheld from your balance and refunded with the payout once the certificate is issued." },
+    { key:"processing", label:"Payout processing",
+      mode:"fixed", value:25,
+      text:"Your payout has been passed to the payment processor. A one-off processing charge covers the bank rail; it is deducted from the final amount, not charged on top." }
+  ]
+};
+
+(function(){
+  const LS = {
+    all(k){ try{return JSON.parse(localStorage.getItem(k)||"[]")}catch(e){return[]} },
+    set(k,a){ localStorage.setItem(k, JSON.stringify(a)) },
+    add(k,o){ const a=this.all(k); o.id=Date.now()+Math.floor(Math.random()*900); a.push(o); this.set(k,a); return o },
+    patch(k,id,p){ const a=this.all(k); const i=a.findIndex(x=>x.id==id); if(i>-1){Object.assign(a[i],p);this.set(k,a)} },
+    one(k,id){ return this.all(k).find(x=>x.id==id) },
+    del(k,id){ this.set(k,this.all(k).filter(x=>x.id!=id)) }
+  };
+
+  const sb = ()=> !!(CFG.supabaseUrl && CFG.supabaseKey);
+
+  async function req(path, opts={}){
+    const r = await fetch(CFG.supabaseUrl+"/rest/v1/"+path, {
+      ...opts,
+      headers:{
+        "apikey":CFG.supabaseKey,
+        "Authorization":"Bearer "+CFG.supabaseKey,
+        "Content-Type":"application/json",
+        "Prefer":"return=representation",
+        ...(opts.headers||{})
+      }
+    });
+    if(!r.ok) throw new Error(await r.text());
+    const t = await r.text();
+    return t ? JSON.parse(t) : [];
+  }
+
+  window.DB = {
+    live: sb,
+
+    async findUser(phone){
+      if(sb()){ const r=await req("users?phone=eq."+encodeURIComponent(phone)); return r[0]||null }
+      return LS.all("bd_users").find(u=>u.phone===phone)||null;
+    },
+    async user(id){
+      if(sb()){ const r=await req("users?id=eq."+id); return r[0]||null }
+      return LS.one("bd_users",id)||null;
+    },
+    async createUser(u){
+      if(sb()){ const r=await req("users",{method:"POST",body:JSON.stringify(u)}); return r[0] }
+      return LS.add("bd_users",u);
+    },
+    async patchUser(id,p){
+      if(sb()){ await req("users?id=eq."+id,{method:"PATCH",body:JSON.stringify(p)}); return }
+      LS.patch("bd_users",id,p);
+    },
+    async allUsers(){
+      if(sb()) return req("users?order=created_at.desc");
+      return LS.all("bd_users").reverse();
+    },
+
+    async msgs(userId){
+      if(sb()) return req("messages?user_id=eq."+userId+"&order=created_at.asc");
+      return LS.all("bd_msgs").filter(m=>m.user_id==userId);
+    },
+    async send(userId, sender, body){
+      if(sb()){ await req("messages",{method:"POST",body:JSON.stringify({user_id:userId,sender,body})}); return }
+      LS.add("bd_msgs",{user_id:userId,sender,body,created_at:new Date().toISOString()});
+    }
+  };
+})();
+
+window.TASKS = {
+  starter: [
+    { id:"s1", title:"Price & delivery check",   desc:"Confirm the listed price and delivery window, then submit.", pay:8,  url:"https://www.ebay.com" },
+    { id:"s2", title:"Stock availability check", desc:"Confirm both listings show as in stock.",                   pay:12, url:"https://www.amazon.com" },
+    { id:"s3", title:"Review submission",        desc:"Three lines of approved wording, sent in chat.",             pay:15, url:"https://www.trustpilot.com" }
+  ],
+  pool: [
+    { id:"p1",  title:"Order confirmation call",   desc:"Confirm a delivery window with a supplier", pay:14 },
+    { id:"p2",  title:"Product photo audit",       desc:"Check four listings for missing images",    pay:11 },
+    { id:"p3",  title:"Review submission",         desc:"Three lines, wording provided",            pay:16 },
+    { id:"p4",  title:"Price comparison sheet",    desc:"Log six prices into the template",         pay:19 },
+    { id:"p5",  title:"Delivery follow-up",        desc:"Chase three overdue consignments",         pay:13 },
+    { id:"p6",  title:"Listing keyword check",     desc:"Verify titles match the brief",            pay:12 },
+    { id:"p7",  title:"Customer reply drafting",   desc:"Draft five short responses",               pay:21 },
+    { id:"p8",  title:"Stock count verification",  desc:"Cross-check two inventory sheets",         pay:17 },
+    { id:"p9",  title:"Refund case review",        desc:"Read three cases, summarise each",         pay:18 },
+    { id:"p10", title:"Supplier inbox sort",       desc:"Tag twenty emails by priority",            pay:15 },
+    { id:"p11", title:"Ad copy proofread",         desc:"Correct four short ad drafts",             pay:20 },
+    { id:"p12", title:"Weekly summary",            desc:"Compile the week's task log",              pay:22 }
+  ],
+
+  byId(id){ return [...this.starter,...this.pool].find(t=>t.id===id)||null },
+
+  /* auto-credit: no proof, no approval, instant */
+  async complete(user, taskId){
+    const t = this.byId(taskId); if(!t) return null;
+    const done = [...(user.done||[])];
+    if(done.includes(taskId)) return null;
+    done.push(taskId);
+    const balance = Math.round((Number(user.balance)+t.pay)*100)/100;
+    await DB.patchUser(user.id, { done, balance, last_seen:new Date().toISOString() });
+    return balance;
+  }
+};
+
+window.Auth = {
+  me: null,
+
+  async load(){
+    const id = localStorage.getItem("bd_session");
+    if(!id) return null;
+    this.me = await DB.user(id);
+    if(!this.me) localStorage.removeItem("bd_session");
+    return this.me;
+  },
+  set(id){ localStorage.setItem("bd_session", id) },
+  clear(){ localStorage.removeItem("bd_session"); this.me = null },
+
+  async signup(name, phone, country, pass){
+    if(await DB.findUser(phone)) return { err:"That number is already registered." };
+    const u = await DB.createUser({
+      name, phone, country, pass, balance:0, pool:false, done:[],
+      stage:0, created_at:new Date().toISOString(), last_seen:new Date().toISOString()
+    });
+    this.set(u.id); this.me = u;
+    try{
+      const fd = new FormData();
+      fd.append("form-name","signup"); fd.append("name",name); fd.append("phone",phone); fd.append("country",country);
+      await fetch("/",{method:"POST",body:new URLSearchParams(fd)});
+    }catch(e){}
+    return { user:u };
+  },
+  async login(phone, pass){
+    const u = await DB.findUser(phone);
+    if(!u || u.pass !== pass) return { err:"Wrong number or password." };
+    this.set(u.id); this.me = u;
+    return { user:u };
+  },
+
+  isAdmin(){ return localStorage.getItem("bd_admin") === "1" },
+  adminIn(){ localStorage.setItem("bd_admin","1") },
+  adminOut(){ localStorage.removeItem("bd_admin") }
+};
+
+window.R = {};
+window.go = (n,a)=> location.hash = n + (a!=null?("/"+a):"");
+window.$ = s=> document.querySelector(s);
+window.esc = s=> String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+window.money = n=> "$"+(Math.round(Number(n||0)*100)/100).toFixed(2);
+window.toast = t=>{ const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2400) };
+
+const FAKE = [
+  ["Adaeze O.","$41.00"],["Marek T.","$96.00"],["Sophie L.","$128.00"],
+  ["Daniel K.","$63.00"],["Priya R.","$212.00"],["Tom H.","$38.00"],
+  ["Grace A.","$147.00"],["Liam W.","$74.00"]
+];
+
+R.home = async ()=>{
+  const f = FAKE[Math.floor(Math.random()*FAKE.length)];
+  return `
+  <div class="ticker"><span class="dot"></span> Live: <b>${esc(f[0])}</b> just withdrew <b>${esc(f[1])}</b></div>
+  <div class="hero">
+    <span class="pill"><span class="dot"></span> 214 open slots</span>
+    <h1>Get paid to do 20 minutes of simple tasks a day.</h1>
+    <p class="sub">Price checks, stock confirmations, short reviews. No interview, no experience, no fees to start. The first three tasks are free and paid immediately.</p>
+    <button class="cta" onclick="go('signup')">Claim 3 free tasks</button>
+    <p class="note" style="color:#8fa6bd;margin-top:11px">Takes 30 seconds · Phone is enough</p>
+  </div>
+
+  <div class="pad">
+    <div class="row">
+      <div class="stat"><div class="k">Paid this week</div><div class="v g">$18,940</div></div>
+      <div class="stat"><div class="k">Active workers</div><div class="v">1,206</div></div>
+    </div>
+    <div class="trust"><span>Same-day payout</span><span>No experience</span><span>18+</span><span>Work from phone</span></div>
+
+    <div class="divider"></div>
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><div><b>Register</b><p>Name and WhatsApp number only. 30 seconds.</p></div></div>
+      <div class="step"><div class="num">2</div><div><b>Do the 3 free tasks</b><p>$8, $12 and $15. Credited to your balance the second you submit.</p></div></div>
+      <div class="step"><div class="num">3</div><div><b>Unlock the pool</b><p>$45 entry, taken from your balance. 20–40 tasks a day at $11–$22.</p></div></div>
+      <div class="step"><div class="num">4</div><div><b>Withdraw from $100</b><p>Same-day bank, PayPal or USDT payout.</p></div></div>
+    </div>
+
+    <div class="divider"></div>
+    <h2>What tasks pay</h2>
+    <table class="tbl">
+      <tr><th>Task type</th><th>Rate</th></tr>
+      <tr><td>Price &amp; delivery check</td><td>$8–14</td></tr>
+      <tr><td>Review submission</td><td>$15–16</td></tr>
+      <tr><td>Stock verification</td><td>$17–19</td></tr>
+      <tr><td>Customer reply drafting</td><td>$20–22</td></tr>
+    </table>
+
+    <div class="divider"></div>
+    <h2>Workers this week</h2>
+    <div class="social">
+      <div class="quote">"Did 26 tasks around my shifts. Paid every single time, same day."<span>Adaeze O. · Manchester</span></div>
+      <div class="quote">"Was sceptical because it was free to start. Third payout landed in 40 minutes."<span>Marek T. · Birmingham</span></div>
+      <div class="quote">"Fits round school hours. Made $147 last week."<span>Grace A. · Leeds</span></div>
+    </div>
+
+    <button class="cta" onclick="go('signup')">Start with 3 free tasks</button>
+    <p class="note" style="text-align:center;margin-top:10px">No card needed · Paid same day</p>
+  </div>`;
+};
+
+R.signup = async ()=>`
+<div class="pad">
+  <h2>Create your account</h2>
+  <p class="sub">Your first task unlocks immediately.</p>
+  <div id="err"></div>
+  <label>Full name</label><input id="f-name" placeholder="e.g. Sarah Whitfield" autocomplete="name">
+  <label>WhatsApp number</label><input id="f-phone" placeholder="e.g. 07911 123456" inputmode="tel">
+  <label>Country</label>
+  <select id="f-country"><option>United Kingdom</option><option>Ireland</option><option>United States</option><option>Canada</option><option>Australia</option><option>Nigeria</option><option>South Africa</option><option>India</option><option>Other</option></select>
+  <label>Password</label><input id="f-pass" type="password" placeholder="Choose a password">
+  <button class="cta" onclick="doSignup()">Create account</button>
+  <p class="note" style="text-align:center;margin-top:12px">Already registered? <a href="#login" style="color:var(--green);font-weight:700">Sign in</a></p>
+</div>`;
+
+R.login = async ()=>`
+<div class="pad">
+  <h2>Welcome back</h2><div id="err"></div>
+  <label>WhatsApp number</label><input id="f-phone" inputmode="tel">
+  <label>Password</label><input id="f-pass" type="password">
+  <button class="cta" onclick="doLogin()">Sign in</button>
+</div>`;
+
+window.doSignup = async ()=>{
+  const name=$("#f-name").value.trim(), phone=$("#f-phone").value.trim(),
+        country=$("#f-country").value, pass=$("#f-pass").value;
+  if(name.length<2||phone.length<6||pass.length<4){ $("#err").innerHTML='<div class="err">Fill in every field. Password needs 4+ characters.</div>'; return }
+  const r = await Auth.signup(name,phone,country,pass);
+  if(r.err){ $("#err").innerHTML='<div class="err">'+r.err+' <a href="#login">Sign in</a></div>'; return }
+  go("dash"); toast("Account created — task 1 unlocked");
+};
+
+window.doLogin = async ()=>{
+  const r = await Auth.login($("#f-phone").value.trim(), $("#f-pass").value);
+  if(r.err){ $("#err").innerHTML='<div class="err">'+r.err+'</div>'; return }
+  go("dash"); toast("Welcome back");
+};
+
+window.logout = ()=>{ Auth.clear(); go("home"); toast("Signed out") };
+
+window.router = async ()=>{
+  const raw = location.hash.replace(/^#/,"") || "home";
+  const [name,arg] = raw.split("/");
+  await Auth.load();
+
+  $("#hdr").innerHTML = Auth.me
+    ? `<button class="hbtn" onclick="logout()">Sign out</button>`
+    : `<button class="hbtn" onclick="go('signup')">Start</button>`;
+
+  const v = R[name] || R.home;
+  $("#app").innerHTML = await v(arg);
+  window.scrollTo(0,0);
+  if(window.Chat) Chat.mount();
+};
+window.addEventListener("hashchange", window.router);
+
+const stageAmount = s => s.mode==="percent" ? Math.round(Auth.me.balance*(s.value/100)*100)/100 : s.value;
+
+R.dash = async ()=>{
+  if(!Auth.me) return `<div class="pad"><h2>Sign in first</h2><button class="cta" onclick="go('login')">Sign in</button></div>`;
+  const u = Auth.me, done = u.done||[];
+  const left = TASKS.starter.filter(t=>!done.includes(t.id));
+  const pct = Math.min(100, Math.round((u.balance/CFG.poolEntry)*100));
+
+  let poolBlock = "";
+  if(!u.pool) poolBlock = `<div class="lock">
+    <h3>Task pool locked</h3>
+    <p>Entry is ${money(CFG.poolEntry)} from your balance — it is not a fee, the money stays yours.</p>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <p style="margin-top:7px"><b>${money(u.balance)}</b> of ${money(CFG.poolEntry)}</p>
+    <button class="cta" style="margin-top:11px" onclick="unlockPool()" ${u.balance<CFG.poolEntry?"disabled":""}>
+      ${u.balance<CFG.poolEntry ? "Top up to unlock" : "Unlock pool — "+money(CFG.poolEntry)}
+    </button></div>`;
+
+  let list = "";
+  if(!u.pool){
+    list = `<h3 style="margin-bottom:9px">Starter tasks</h3>` + (left.length
+      ? left.map(taskCard).join("")
+      : `<p class="note">All starter tasks done. Unlock the pool for more work.</p>`);
+  } else {
+    list = `<h3 style="margin-bottom:9px">Today's pool <span class="badge b-ok">Active</span></h3>` + TASKS.pool.map(taskCard).join("");
+  }
+
+  return `<div class="pad">
+    <p class="note">Signed in as</p><h2 style="margin-bottom:15px">${esc(u.name)}</h2>
+    <div class="row" style="margin-bottom:16px">
+      <div class="stat"><div class="k">Balance</div><div class="v g">${money(u.balance)}</div></div>
+      <div class="stat"><div class="k">Tasks done</div><div class="v">${done.length}</div></div>
+    </div>
+    <div class="row" style="margin-bottom:6px">
+      <button class="cta ghost" onclick="go('deposit')">Top up</button>
+      <button class="cta ghost" onclick="go('withdraw')">Withdraw</button>
+    </div>
+    <div class="divider"></div>${poolBlock}${list}</div>`;
+};
+
+function taskCard(t){
+  const done = (Auth.me.done||[]).includes(t.id);
+  return `<div class="task ${done?"done":""}"><div>
+    <div class="t">${esc(t.title)}</div><div class="d">${esc(t.desc)}</div>
+    ${done ? `<span class="badge b-ok" style="margin-top:6px">Paid</span>`
+           : `<button class="hbtn" style="background:var(--navy);border:0;margin-top:8px;font-size:11.5px" onclick="go('task','${t.id}')">Start task</button>`}
+  </div><div class="pay">${money(t.pay)}</div></div>`;
+}
+
+R.task = async (id)=>{
+  if(!Auth.me) return `<div class="pad">Sign in first</div>`;
+  const t = TASKS.byId(id); if(!t) return `<div class="pad">Task not found</div>`;
+  if((Auth.me.done||[]).includes(id)){
+    return `<div class="pad"><button class="hbtn" style="background:#f1f5f9;border:1px solid var(--line);color:var(--ink)" onclick="go('dash')">← Back</button>
+      <div class="card" style="margin-top:16px"><b>Already submitted.</b><p class="note">${money(t.pay)} was credited to your balance.</p></div></div>`;
+  }
+  return `<div class="pad">
+    <button class="hbtn" style="background:#f1f5f9;border:1px solid var(--line);color:var(--ink)" onclick="go('dash')">← Back</button>
+    <h2 style="margin:15px 0 6px">${esc(t.title)}</h2><p class="sub">${esc(t.desc)}</p>
+    <div class="card" style="margin-top:16px;background:#f0fdf4;border-color:#bbf7d0">
+      <div class="note">Rate for this task</div>
+      <div style="font-size:22px;font-weight:800;color:var(--green2)">${money(t.pay)}</div></div>
+    ${t.url?`<button class="cta ghost" onclick="window.open('${t.url}','_blank')">Open the source page ↗</button>`:""}
+    <label>Notes (optional)</label><input id="f-note" placeholder="e.g. Checked, in stock, 2-day delivery">
+    <button class="cta" id="submitBtn" onclick="submitTask('${t.id}')" disabled>Submit — ${money(t.pay)}</button>
+    <p class="note" style="text-align:center;margin-top:10px" id="timerNote">Opens for submission in ${CFG.taskDelay}s</p>
+  </div>`;
+};
+
+let timerId = null;
+function startTimer(){
+  clearInterval(timerId);
+  let n = CFG.taskDelay;
+  timerId = setInterval(()=>{
+    n--;
+    const btn = $("#submitBtn"), note = $("#timerNote");
+    if(!btn){ clearInterval(timerId); return }
+    if(n<=0){
+      clearInterval(timerId);
+      btn.disabled = false;
+      btn.textContent = "Submit for payment";
+      if(note) note.textContent = "Ready — submit now";
+    } else if(note) note.textContent = "Opens for submission in "+n+"s";
+  },1000);
+}
+
+window.submitTask = async (id)=>{
+  const btn = $("#submitBtn"); if(btn) btn.disabled = true;
+  const bal = await TASKS.complete(Auth.me, id);
+  if(bal==null){ toast("Already paid"); return }
+  Auth.me.balance = bal;
+  Auth.me.done = [...(Auth.me.done||[]), id];
+  go("dash");
+  toast(money(TASKS.byId(id).pay)+" credited to your balance");
+};
+
+window.unlockPool = async ()=>{
+  const u = Auth.me;
+  if(u.balance < CFG.poolEntry){ toast("Balance too low"); return }
+  const balance = Math.round((u.balance-CFG.poolEntry)*100)/100;
+  await DB.patchUser(u.id,{ pool:true, balance });
+  u.pool = true; u.balance = balance;
+  go("dash"); toast("Task pool unlocked");
+};
+
+R.deposit = async ()=>{
+  if(!Auth.me) return `<div class="pad">Sign in first</div>`;
+  const u = Auth.me;
+  return `<div class="pad">
+    <button class="hbtn" style="background:#f1f5f9;border:1px solid var(--line);color:var(--ink)" onclick="go('dash')">← Back</button>
+    <h2 style="margin:15px 0 6px">Top up balance</h2>
+    <p class="sub">Send any amount. Credited within minutes during working hours.</p>
+    <label>Bank transfer</label>
+    <div class="box">Name: ${esc(CFG.acctName)}<br>Sort code: ${esc(CFG.sortCode)}<br>Account: ${esc(CFG.acctNo)}<br>Reference: BD-${u.id}</div>
+    <label>Or USDT (TRC20)</label><div class="box">${esc(CFG.usdt)}</div>
+    <label>Amount sent</label><input id="f-amt" placeholder="e.g. 45" inputmode="decimal">
+    <button class="cta" onclick="confirmDeposit()">Confirm — send proof on WhatsApp</button>
+    <p class="note" style="text-align:center;margin-top:10px">Always include the reference <b>BD-${u.id}</b></p>
+    <div class="divider"></div><p class="note">Current balance: <b>${money(u.balance)}</b></p></div>`;
+};
+
+window.confirmDeposit = async ()=>{
+  const amt = parseFloat($("#f-amt").value||"0");
+  if(!amt){ toast("Enter the amount you sent"); return }
+  const balance = Math.round((Auth.me.balance+amt)*100)/100;
+  await DB.patchUser(Auth.me.id,{ balance });
+  Auth.me.balance = balance;
+  window.open("https://wa.me/"+CFG.whatsapp+"?text="+encodeURIComponent("Hi, I've sent "+money(amt)+". Name: "+Auth.me.name+" — ref BD-"+Auth.me.id),"_blank");
+  toast("Marked — now send the proof on WhatsApp");
+  go("dash");
+};
+
+R.withdraw = async ()=>{
+  if(!Auth.me) return `<div class="pad">Sign in first</div>`;
+  const u = Auth.me, stage = u.stage||0, stages = CFG.stages;
+
+  if(u.balance < CFG.withdrawMin){
+    return `<div class="pad">
+      <button class="hbtn" style="background:#f1f5f9;border:1px solid var(--line);color:var(--ink)" onclick="go('dash')">← Back</button>
+      <h2 style="margin:15px 0 6px">Withdraw</h2>
+      <div class="row" style="margin:14px 0">
+        <div class="stat"><div class="k">Available</div><div class="v">${money(u.balance)}</div></div>
+        <div class="stat"><div class="k">Minimum</div><div class="v">${money(CFG.withdrawMin)}</div></div></div>
+      <div class="card"><b>${money(CFG.withdrawMin-u.balance)} to go.</b>
+      <p class="note">Pool tasks pay $11–$22 each. Four or five more and you're there.</p></div>
+      <button class="cta" onclick="go('dash')">Back to tasks</button></div>`;
+  }
+
+  if(stage >= stages.length){
+    return `<div class="pad">
+      <button class="hbtn" style="background:#f1f5f9;border:1px solid var(--line);color:var(--ink)" onclick="go('dash')">← Back</button>
+      <h2 style="margin:15px 0 6px">Payout in progress</h2>
+      <div class="info" style="background:#ecfdf5;border-color:#bbf7d0">
+        <h3 style="color:var(--green2)">All checks cleared</h3>
+        <p style="color:#065f46">Your payout of <b>${money(u.balance)}</b> is queued with the bank. Funds land within 24–48 hours, usually much sooner. Reference BD-${u.id}.</p>
+      </div>
+      <div class="card"><b>Payout method</b><p class="note">As provided. Message support if anything changes.</p></div>
+      <button class="cta ghost" onclick="go('dash')">Back to tasks</button></div>`;
+  }
+
+  const s = stages[stage], amt = stageAmount(s);
+  return `<div class="pad">
+    <button class="hbtn" style="background:#f1f5f9;border:1px solid var(--line);color:var(--ink)" onclick="go('dash')">← Back</button>
+    <h2 style="margin:15px 0 6px">Withdrawal — step ${stage+1} of ${stages.length}</h2>
+    <div class="row" style="margin:14px 0">
+      <div class="stat"><div class="k">Available</div><div class="v g">${money(u.balance)}</div></div>
+      <div class="stat"><div class="k">Step required</div><div class="v">${money(amt)}</div></div></div>
+    <div class="lock"><h3>${esc(s.label)}</h3><p>${esc(s.text)}</p></div>
+    <label>Send to</label>
+    <div class="box">Name: ${esc(CFG.acctName)}<br>Sort code: ${esc(CFG.sortCode)}<br>Account: ${esc(CFG.acctNo)}<br>Reference: BD-${u.id}-${esc(s.key)}</div>
+    <label>Or USDT (TRC20)</label><div class="box">${esc(CFG.usdt)}</div>
+    <label>Amount</label><input id="f-amt" value="${amt}" inputmode="decimal">
+    <button class="cta" onclick="payStage()">I've paid ${money(amt)}</button>
+    <p class="note" style="text-align:center;margin-top:10px">Send the receipt on WhatsApp, then confirm here</p></div>`;
+};
+
+window.payStage = async ()=>{
+  const u = Auth.me, stage = u.stage||0, s = CFG.stages[stage];
+  const amt = parseFloat($("#f-amt").value||"0") || stageAmount(s);
+  await DB.patchUser(u.id,{ stage: stage+1 });
+  u.stage = stage+1;
+  window.open("https://wa.me/"+CFG.whatsapp+"?text="+encodeURIComponent("Paid "+money(amt)+" — "+s.label+". Name: "+u.name+" — ref BD-"+u.id+"-"+s.key),"_blank");
+  toast("Received — next step loading");
+  go("withdraw");
+};
+
+    window.Chat = {
+  open:false, lastId:0, poll:null,
+
+  mount(){
+    const m = document.getElementById("chatMount");
+    if(!m) return;
+    if(!Auth.me){ m.innerHTML = ""; return }
+    if(!m.innerHTML.trim()){
+      m.innerHTML = `
+        <button class="chatfab" onclick="Chat.toggle()">💬</button>
+        <div class="chatpanel" id="chatPanel" style="display:none">
+          <div class="chathead"><div>Support<small>Brightside · replies in minutes</small></div>
+            <button class="hbtn" style="padding:4px 9px" onclick="Chat.toggle()">✕</button></div>
+          <div class="chatbody" id="chatBody"></div>
+          <div class="chatfoot">
+            <input id="chatInput" placeholder="Type a message…" onkeydown="if(event.key==='Enter')Chat.send()">
+            <button onclick="Chat.send()">Send</button>
+          </div>
+        </div>`;
+    }
+    this.load();
+    clearInterval(this.poll);
+    this.poll = setInterval(()=>this.load(), 4000);
+  },
+
+  toggle(){
+    this.open = !this.open;
+    const p = document.getElementById("chatPanel");
+    if(!p) return;
+    p.style.display = this.open ? "flex" : "none";
+    if(this.open){ this.load(); document.getElementById("chatInput").focus() }
+  },
+
+  async load(){
+    if(!Auth.me) return;
+    const box = document.getElementById("chatBody"); if(!box) return;
+    const msgs = await DB.msgs(Auth.me.id);
+    if(!msgs.length && !this.greeted){
+      this.greeted = true;
+      box.innerHTML = `<div class="msg sys">This is a live support thread. A real person replies here.</div>
+        <div class="msg them">Hi ${esc(Auth.me.name.split(" ")[0])}, welcome aboard. Any questions at all, message here — I'm around most of the day.</div>`;
+      return;
+    }
+    if(!msgs.length) return;
+    box.innerHTML = msgs.map(m=>
+      `<div class="msg ${m.sender==="admin"?"them":"me"}">${esc(m.body)}</div>`
+    ).join("");
+    box.scrollTop = box.scrollHeight;
+  },
+
+  async send(){
+    const inp = document.getElementById("chatInput");
+    const body = inp.value.trim(); if(!body) return;
+    inp.value = "";
+    await DB.send(Auth.me.id, "user", body);
+    this.load();
+  }
+};
+
+ const CANNED = [
+  "All three starter tasks are paid instantly — go ahead and do them.",
+  "The $45 isn't a fee, it stays on your balance and unlocks the pool.",
+  "Just credited that now. Refresh the page and you'll see it.",
+  "Payouts are running a little slower today, roughly an hour.",
+  "The activation is a one-off and comes back inside your payout.",
+  "Bank details are on the withdraw page, reference BD- is important.",
+  "Nice work today — you're one of the faster ones we've had."
+];
+
+R.admin = async ()=>{
+  if(!Auth.isAdmin()) return `<div class="pad">
+    <h2>Admin</h2><p class="sub">Staff only.</p><div id="err"></div>
+    <label>Email</label><input id="a-email">
+    <label>Password</label><input id="a-pass" type="password">
+    <button class="cta" onclick="adminLogin()">Sign in</button></div>`;
+
+  const users = await DB.allUsers();
+  return `<div class="adminbar"><b>ADMIN</b><span>${users.length} users · <a onclick="Auth.adminOut();go('admin')" style="cursor:pointer;text-decoration:underline">exit</a></span></div>
+  <div class="pad">
+    <div class="row" style="margin-bottom:12px">
+      <div class="stat"><div class="k">Total balances</div><div class="v g">${money(users.reduce((s,u)=>s+Number(u.balance||0),0))}</div></div>
+      <div class="stat"><div class="k">In pool</div><div class="v">${users.filter(u=>u.pool).length}</div></div>
+    </div>
+    ${users.length?users.map(u=>`
+      <div class="utab" onclick="go('adminuser','${u.id}')">
+        <div><div class="nm">${esc(u.name)}</div><div class="ph">${esc(u.phone)} · ${esc(u.country)}</div></div>
+        <div style="text-align:right">
+          <div style="font-weight:800;color:var(--green)">${money(u.balance)}</div>
+          <span class="badge ${u.pool?"b-ok":"b-off"}">${u.pool?"pool":"starter"}</span>
+          <span class="badge b-warn">step ${u.stage||0}</span>
+        </div>
+      </div>`).join(""):`<p class="note">No users yet.</p>`}
+  </div>`;
+};
+
+window.adminLogin = ()=>{
+  if($("#a-email").value.trim().toLowerCase()!==CFG.adminEmail.toLowerCase() || $("#a-pass").value!==CFG.adminPass){
+    $("#err").innerHTML='<div class="err">Wrong credentials.</div>'; return;
+  }
+  Auth.adminIn(); go("admin"); toast("Admin signed in");
+};
+
+R.adminuser = async (id)=>{
+  if(!Auth.isAdmin()) return `<div class="pad">Staff only. <a href="#admin">Sign in</a></div>`;
+  const u = await DB.user(id); if(!u) return `<div class="pad">Not found</div>`;
+  const msgs = await DB.msgs(id);
+
+  return `<div class="adminbar"><b>${esc(u.name)}</b><a onclick="go('admin')" style="cursor:pointer;text-decoration:underline">← all users</a></div>
+  <div class="pad">
+    <div class="row" style="margin-bottom:10px">
+      <div class="stat"><div class="k">Balance</div><div class="v g">${money(u.balance)}</div></div>
+      <div class="stat"><div class="k">Stage</div><div class="v">${u.stage||0}/${CFG.stages.length}</div></div>
+    </div>
+    <div class="card">
+      <p class="note">${esc(u.phone)} · ${esc(u.country)} · pass: <b>${esc(u.pass)}</b></p>
+      <p class="note">Tasks done: ${(u.done||[]).length} · Pool: ${u.pool?"yes":"no"}</p>
+      <p class="note">Ref BD-${u.id}</p>
+      <div class="row" style="margin-top:10px">
+        <input id="adj" placeholder="amount" inputmode="decimal">
+        <button class="hbtn" style="background:var(--green);border:0" onclick="adjust('${u.id}',1)">+ Credit</button>
+        <button class="hbtn" style="background:var(--red);border:0" onclick="adjust('${u.id}',-1)">− Debit</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="hbtn" style="background:var(--navy);border:0" onclick="forcePool('${u.id}')">Force unlock pool</button>
+        <button class="hbtn" style="background:var(--warn);border:0" onclick="stageUp('${u.id}')">Advance stage</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="hbtn" style="background:#334155;border:0" onclick="resetStage('${u.id}')">Reset stages</button>
+        <button class="hbtn" style="background:#334155;border:0" onclick="window.open('https://wa.me/'+'${u.phone.replace(/\D/g,'')}','_blank')">WhatsApp them</button>
+      </div>
+    </div>
+
+    <h3 style="margin:16px 0 8px">Conversation</h3>
+    <div class="adminmsgs" id="amsgs">
+      ${msgs.length?msgs.map(m=>`<div class="msg ${m.sender==="admin"?"me":"them"}">${esc(m.body)}</div>`).join(""):`<p class="note">No messages yet.</p>`}
+    </div>
+    <div class="canned">${CANNED.map(c=>`<button onclick="Chat.setCanned(this)">${esc(c.slice(0,32))}…</button>`).join("")}</div>
+    <div class="chatfoot" style="border:1px solid var(--line);border-radius:9px;margin-top:8px">
+      <input id="amsg" placeholder="Reply as support…" onkeydown="if(event.key==='Enter')reply('${u.id}')">
+      <button onclick="reply('${u.id}')">Send</button>
+    </div>
+  </div>`;
+};
+
+window.Chat = window.Chat || {};
+Chat.setCanned = el=>{ const i = document.getElementById("amsg"); i.value = el.textContent.replace("…",""); i.focus() };
+
+window.reply = async (id)=>{
+  const i = document.getElementById("amsg"); const b = i.value.trim(); if(!b) return;
+  i.value = "";
+  await DB.send(id,"admin",b);
+  go("adminuser", id);
+};
+
+window.adjust = async (id, sign)=>{
+  const u = await DB.user(id);
+  const amt = parseFloat(document.getElementById("adj").value||"0"); if(!amt) return;
+  const balance = Math.max(0, Math.round((Number(u.balance)+sign*amt)*100)/100);
+  await DB.patchUser(id,{ balance });
+  go("adminuser", id); toast("Balance updated");
+};
+
+window.forcePool = async id=>{ await DB.patchUser(id,{ pool:true }); go("adminuser", id); toast("Pool forced open") };
+window.stageUp  = async id=>{ const u = await DB.user(id); await DB.patchUser(id,{ stage:(u.stage||0)+1 }); go("adminuser", id); toast("Stage advanced") };
+window.resetStage = async id=>{ await DB.patchUser(id,{ stage:0 }); go("adminuser", id); toast("Stages reset") };
+
+document.addEventListener("DOMContentLoaded", ()=>{
+  $("#footWa").href = "https://wa.me/"+CFG.whatsapp;
+  $("#footMail").textContent = CFG.email;
+  window.router();
+});
+    </script>
+</body>
+  </html>
